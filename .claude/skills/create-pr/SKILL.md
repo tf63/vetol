@@ -73,11 +73,11 @@ git log --oneline origin/<ベースブランチ>..HEAD
 
 ### 5. ghコマンドでPR作成
 
+- PR本文は `Write` ツールで `./tmp/pr-body.md` に書き出し、`--body-file` で指定する
+- `gh pr create` は改行を含めず、1行で単体実行する
+
 ```bash
-gh pr create \
-  --title "<生成したタイトル>" \
-  --base <ベースブランチ>
-  --body "<PR本文>"
+gh pr create --title "<生成したタイトル>" --base <ベースブランチ> --body-file ./tmp/pr-body.md
 ```
 
 ### 6. 作成されたPR URLをユーザーに通知
