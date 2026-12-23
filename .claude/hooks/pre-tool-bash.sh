@@ -14,13 +14,7 @@ DENIED_FILES=(
 
 for denied_file in "${DENIED_FILES[@]}"; do
   if echo "$COMMAND" | grep -Fq -- "$denied_file"; then
-    jq -n --arg cmd "$COMMAND" --arg pattern "$denied_file" '{
-      hookSpecificOutput: {
-        hookEventName: "PreToolUse",
-        permissionDecision: "deny",
-        permissionDecisionReason: ("アクセスが禁止されたパスです: " + $pattern + "。実行しようとしたコマンド: " + $cmd)
-      }
-    }'
+    echo "アクセスが禁止されたパスです: ${denied_file}。実行しようとしたコマンド: ${COMMAND}" >&2
     exit 2
   fi
 done
@@ -45,14 +39,6 @@ fi
 REASON="コマンドを実行できません: ${COMMAND}
 ${DETAIL}
 実行できないことをユーザーに通知してください。"
-
-jq -n --arg reason "$REASON" '{
-  hookSpecificOutput: {
-    hookEventName: "PreToolUse",
-    permissionDecision: "deny",
-    permissionDecisionReason: $reason
-  }
-}'
 
 echo "$REASON" >&2
 exit 2
