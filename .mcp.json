@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "serena": {
-      "type": "http",
-      "url": "http://localhost:9088/mcp"
-    }
-  }
-}
