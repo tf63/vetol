@@ -11,11 +11,11 @@ pre-commit:
         - merge
         - rebase
 
-    prettier:
+    oxfmt:
       priority: 2
-      glob: "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc,md,mdx,yml,yaml,css,html}"
+      glob: "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc,md,mdx,yml,yaml,toml,css,html,toml}"
       run: |
-        prettier {staged_files} --write
+        oxfmt {staged_files} --write
       stage_fixed: true
       skip:
         - merge
