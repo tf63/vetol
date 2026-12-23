@@ -42,7 +42,6 @@ git add, commit, status, diff, show, log, branch, push
 gh pr view, diff, list, create, review, comment, edit
 golangci-lint
 go doc, list, test, build
-go install ./cmd/vetol
 ```
 
 ## Allowed Commands
@@ -71,6 +70,5 @@ git add, commit, status, diff, show, log, branch -a, push
 gh pr view, diff, list, create, review, comment, edit
 golangci-lint
 go doc, list, test, build
-go install ./cmd/vetol
 bash tests/test.sh
 ```

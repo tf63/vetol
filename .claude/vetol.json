@@ -28,7 +28,6 @@
     { "command": "go list" },
     { "command": "go test" },
     { "command": "go build" },
-    { "command": "go install ./cmd/vetol" },
     { "command": "bash tests/test.sh" },
     { "command": "go run ./cmd/vetol" },
     { "command": "go run cmd/vetol/main.go" },
