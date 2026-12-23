@@ -70,4 +70,5 @@ git add, commit, status, diff, show, log, branch -a, push
 gh pr view, diff, list, create, review, comment, edit
 golangci-lint
 go doc, list, test, build
+bash tests/test.sh
 ```
