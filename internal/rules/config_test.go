@@ -4,7 +4,6 @@ import (
 	"testing"
 )
 
-// TestConfigIsValidAllowlist tests Config.IsValid in allowlist mode.
 func TestConfigIsValidAllowlist(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -56,7 +55,7 @@ func TestConfigIsValidAllowlist(t *testing.T) {
 					{Command: "cat"},
 				},
 			},
-			commands: []string{"rm", "file.txt"},
+			commands: []string{"head", "file.txt"},
 			want:     false,
 		},
 		{
@@ -93,7 +92,6 @@ func TestConfigIsValidAllowlist(t *testing.T) {
 	}
 }
 
-// TestConfigIsValidDenylist tests Config.IsValid in denylist mode.
 func TestConfigIsValidDenylist(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -106,10 +104,10 @@ func TestConfigIsValidDenylist(t *testing.T) {
 			config: Config{
 				Mode: ModeDenylist,
 				Rules: []Rule{
-					{Command: "rm"},
+					{Command: "cat"},
 				},
 			},
-			commands: []string{"rm", "file.txt"},
+			commands: []string{"cat", "file.txt"},
 			want:     false,
 		},
 		{
@@ -117,7 +115,7 @@ func TestConfigIsValidDenylist(t *testing.T) {
 			config: Config{
 				Mode: ModeDenylist,
 				Rules: []Rule{
-					{Command: "rm"},
+					{Command: "cat"},
 				},
 			},
 			commands: []string{"ls"},
@@ -128,11 +126,11 @@ func TestConfigIsValidDenylist(t *testing.T) {
 			config: Config{
 				Mode: ModeDenylist,
 				Rules: []Rule{
-					{Command: "rm"},
-					{Command: "dd"},
+					{Command: "cat"},
+					{Command: "head"},
 				},
 			},
-			commands: []string{"dd", "if=/dev/zero"},
+			commands: []string{"head", "file.txt"},
 			want:     false,
 		},
 		{
@@ -140,8 +138,8 @@ func TestConfigIsValidDenylist(t *testing.T) {
 			config: Config{
 				Mode: ModeDenylist,
 				Rules: []Rule{
-					{Command: "rm"},
-					{Command: "dd"},
+					{Command: "cat"},
+					{Command: "head"},
 				},
 			},
 			commands: []string{"ls"},
@@ -174,10 +172,10 @@ func TestConfigIsValidDenylist(t *testing.T) {
 			config: Config{
 				Mode: ModeDenylist,
 				Rules: []Rule{
-					{Command: "rm", Exclude: []string{"-i"}},
+					{Command: "cat", Exclude: []string{"-n"}},
 				},
 			},
-			commands: []string{"rm", "file.txt"},
+			commands: []string{"cat", "file.txt"},
 			want:     false,
 		},
 		{
@@ -185,10 +183,10 @@ func TestConfigIsValidDenylist(t *testing.T) {
 			config: Config{
 				Mode: ModeDenylist,
 				Rules: []Rule{
-					{Command: "rm", Exclude: []string{"-i"}},
+					{Command: "cat", Exclude: []string{"-n"}},
 				},
 			},
-			commands: []string{"rm", "-i", "file.txt"},
+			commands: []string{"cat", "-n", "file.txt"},
 			want:     true,
 		},
 	}
@@ -203,7 +201,6 @@ func TestConfigIsValidDenylist(t *testing.T) {
 	}
 }
 
-// TestConfigIsValidInvalidMode tests Config.IsValid with invalid mode.
 func TestConfigIsValidInvalidMode(t *testing.T) {
 	config := Config{
 		Mode: Mode("invalid"),
@@ -218,7 +215,6 @@ func TestConfigIsValidInvalidMode(t *testing.T) {
 	}
 }
 
-// TestConfigIsValidEmptyRules tests Config.IsValid with empty rules.
 func TestConfigIsValidEmptyRules(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -241,7 +237,7 @@ func TestConfigIsValidEmptyRules(t *testing.T) {
 				Mode:  ModeAllowlist,
 				Rules: []Rule{},
 			},
-			commands: []string{"docker", "compose", "up", "-d"},
+			commands: []string{"docker", "compose", "ps", "-a"},
 			want:     false,
 		},
 		{
@@ -250,7 +246,7 @@ func TestConfigIsValidEmptyRules(t *testing.T) {
 				Mode:  ModeDenylist,
 				Rules: []Rule{},
 			},
-			commands: []string{"rm", "-rf", "/"},
+			commands: []string{"ls", "-R", "/"},
 			want:     true,
 		},
 		{

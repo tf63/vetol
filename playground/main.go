@@ -19,7 +19,6 @@ func main() {
 		os.Exit(1)
 	}
 
-	// Example 1: Parse and print AST
 	fmt.Println("=== Example 1: Parse and Print AST ===")
 	parseAndPrintAST(input)
 
@@ -33,7 +32,6 @@ func main() {
 	getWordPositions(input)
 }
 
-// parseAndPrintAST parses the input and prints the AST structure
 func parseAndPrintAST(input string) {
 	file, err := syntax.NewParser().Parse(strings.NewReader(input), "")
 	if err != nil {
@@ -48,7 +46,6 @@ func parseAndPrintAST(input string) {
 	}
 }
 
-// extractCommands extracts all commands from the input
 func extractCommands(input string) {
 	file, err := syntax.NewParser().Parse(strings.NewReader(input), "")
 	if err != nil {
@@ -78,7 +75,6 @@ func extractCommands(input string) {
 	}
 }
 
-// walkAST walks through all nodes in the AST
 func walkAST(input string) {
 	file, err := syntax.NewParser().Parse(strings.NewReader(input), "")
 	if err != nil {
@@ -95,7 +91,6 @@ func walkAST(input string) {
 	fmt.Printf("Total nodes: %d\n", nodeCount)
 }
 
-// getWordPositions gets the positions of words in the input
 func getWordPositions(input string) {
 	file, err := syntax.NewParser().Parse(strings.NewReader(input), "")
 	if err != nil {
@@ -113,7 +108,6 @@ func getWordPositions(input string) {
 
 	fmt.Printf("Found %d words:\n", len(words))
 	for i, word := range words {
-		// Get the word text from the original input
 		start := uint(word.Pos().Offset())
 		end := uint(word.End().Offset())
 		if start < uint(len(input)) && end <= uint(len(input)) {
@@ -123,7 +117,6 @@ func getWordPositions(input string) {
 	}
 }
 
-// printNode prints the AST node structure recursively
 func printNode(node syntax.Node, indent int) {
 	if node == nil {
 		return

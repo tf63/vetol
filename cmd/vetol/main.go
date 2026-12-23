@@ -11,13 +11,11 @@ import (
 )
 
 func main() {
-	// Check for help flag
 	if len(os.Args) > 1 && (os.Args[1] == "--help" || os.Args[1] == "-h" || os.Args[1] == "help") {
 		printUsage()
 		os.Exit(0)
 	}
 
-	// Check for help flag in arguments
 	for _, arg := range os.Args[1:] {
 		if arg == "--help" || arg == "-h" {
 			printUsage()
@@ -33,14 +31,12 @@ func main() {
 		os.Exit(1)
 	}
 
-	// Validate --config is provided
 	if *configPath == "" {
 		logger.Error("--config is required")
 		printUsage()
 		os.Exit(1)
 	}
 
-	// Get positional argument (command string)
 	args := fs.Args()
 	if len(args) == 0 {
 		logger.Error("command string is required")
@@ -50,14 +46,12 @@ func main() {
 
 	commandStr := args[0]
 
-	// Load configuration
 	cfg, err := io.LoadConfigFromFile(*configPath)
 	if err != nil {
 		logger.Error("failed to load config", "error", err)
 		os.Exit(1)
 	}
 
-	// Validate command
 	val := validator.NewValidator(&cfg)
 	result, err := val.Validate(commandStr)
 	if err != nil {
@@ -65,7 +59,6 @@ func main() {
 		os.Exit(1)
 	}
 
-	// Output result
 	if result.Valid {
 		fmt.Println("ALLOW")
 		os.Exit(0)

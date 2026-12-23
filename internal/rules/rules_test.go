@@ -4,7 +4,6 @@ import (
 	"testing"
 )
 
-// TestRuleMatchesCommandOnly tests Rule.Matches with command-only rules.
 func TestRuleMatchesCommandOnly(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -50,14 +49,14 @@ func TestRuleMatchesCommandOnly(t *testing.T) {
 		},
 		{
 			name:     "multi-word command with complete match",
-			rule:     Rule{Command: "docker compose up -d"},
-			commands: []string{"docker", "compose", "up", "-d"},
+			rule:     Rule{Command: "docker compose ps -a"},
+			commands: []string{"docker", "compose", "ps", "-a"},
 			want:     true,
 		},
 		{
 			name:     "multi-word command partial match fails",
 			rule:     Rule{Command: "docker compose"},
-			commands: []string{"docker", "run", "ls"},
+			commands: []string{"docker", "image", "ls"},
 			want:     false,
 		},
 	}
@@ -72,7 +71,6 @@ func TestRuleMatchesCommandOnly(t *testing.T) {
 	}
 }
 
-// TestRuleMatchesWithIncludeShortFlags tests Include matching with short flags.
 func TestRuleMatchesWithIncludeShortFlags(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -140,7 +138,6 @@ func TestRuleMatchesWithIncludeShortFlags(t *testing.T) {
 	}
 }
 
-// TestRuleMatchesWithIncludeLongFlags tests Include matching with long flags.
 func TestRuleMatchesWithIncludeLongFlags(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -190,7 +187,6 @@ func TestRuleMatchesWithIncludeLongFlags(t *testing.T) {
 	}
 }
 
-// TestRuleMatchesWithIncludeNoPrefix tests Include matching with non-prefix patterns.
 func TestRuleMatchesWithIncludeNoPrefix(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -234,7 +230,6 @@ func TestRuleMatchesWithIncludeNoPrefix(t *testing.T) {
 	}
 }
 
-// TestRuleMatchesWithExclude tests Exclude matching.
 func TestRuleMatchesWithExclude(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -298,7 +293,6 @@ func TestRuleMatchesWithExclude(t *testing.T) {
 	}
 }
 
-// TestRuleMatchesComplexScenarios tests Rule.Matches with complex scenarios.
 func TestRuleMatchesComplexScenarios(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -334,8 +328,8 @@ func TestRuleMatchesComplexScenarios(t *testing.T) {
 		},
 		{
 			name:     "rule with command and options",
-			rule:     Rule{Command: "docker run", Include: []string{"-it"}},
-			commands: []string{"docker", "run", "-it", "ubuntu"},
+			rule:     Rule{Command: "docker ps", Include: []string{"-aq"}},
+			commands: []string{"docker", "ps", "-aq", "--no-trunc"},
 			want:     true,
 		},
 		{
@@ -356,7 +350,6 @@ func TestRuleMatchesComplexScenarios(t *testing.T) {
 	}
 }
 
-// TestGrepFlagOrdering tests grep -lr and -rl flag ordering equivalence.
 func TestGrepFlagOrdering(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -436,7 +429,6 @@ func TestGrepFlagOrdering(t *testing.T) {
 	}
 }
 
-// TestRuleMatchesEdgeCases tests Rule.Matches with edge cases.
 func TestRuleMatchesEdgeCases(t *testing.T) {
 	tests := []struct {
 		name     string

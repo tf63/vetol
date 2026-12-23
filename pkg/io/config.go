@@ -8,20 +8,17 @@ import (
 	"github.com/tf63/vetol/internal/rules"
 )
 
-// ConfigFile represents the structure of a JSON configuration file.
 type ConfigFile struct {
 	Mode  string     `json:"mode"`
 	Rules []RuleFile `json:"rules"`
 }
 
-// RuleFile represents a single rule in the JSON configuration file.
 type RuleFile struct {
 	Command string   `json:"command"`
 	Include []string `json:"include"`
 	Exclude []string `json:"exclude"`
 }
 
-// LoadConfigFromFile loads a configuration from a JSON file.
 func LoadConfigFromFile(filePath string) (rules.Config, error) {
 	data, err := os.ReadFile(filePath)
 	if err != nil {

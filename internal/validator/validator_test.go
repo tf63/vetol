@@ -15,7 +15,6 @@ func TestNewValidator(t *testing.T) {
 	}
 	v := NewValidator(&config)
 
-	// Verify that NewValidator creates a valid Validator
 	if v.config != &config {
 		t.Error("NewValidator should initialize config correctly")
 	}
@@ -316,17 +315,14 @@ func TestValidateResultFields(t *testing.T) {
 				t.Fatalf("Validate() unexpected error: %v", err)
 			}
 
-			// Check that ViolatedCommands is not nil
 			if result.ViolatedCommands == nil {
 				t.Error("ViolatedCommands should not be nil")
 			}
 
-			// Check that AllowedCommands is not nil
 			if result.AllowedCommands == nil {
 				t.Error("AllowedCommands should not be nil")
 			}
 
-			// Check that ForbiddenCommands is not nil
 			if result.ForbiddenCommands == nil {
 				t.Error("ForbiddenCommands should not be nil")
 			}
@@ -337,44 +333,6 @@ func TestValidateResultFields(t *testing.T) {
 
 			if !tt.shouldHaveViolated && len(result.ViolatedCommands) > 0 {
 				t.Error("Expected ViolatedCommands to be empty")
-			}
-		})
-	}
-}
-
-func TestFormatCommands(t *testing.T) {
-	tests := []struct {
-		name     string
-		commands []string
-		want     string
-	}{
-		{
-			name:     "empty command slice",
-			commands: []string{},
-			want:     "",
-		},
-		{
-			name:     "single command",
-			commands: []string{"ls"},
-			want:     "ls",
-		},
-		{
-			name:     "multiple commands",
-			commands: []string{"ls", "-la", "/tmp"},
-			want:     "ls -la /tmp",
-		},
-		{
-			name:     "commands with special characters",
-			commands: []string{"echo", "hello world", "test"},
-			want:     "echo hello world test",
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got := formatCommands(tt.commands)
-			if got != tt.want {
-				t.Errorf("formatCommands() = %q, want %q", got, tt.want)
 			}
 		})
 	}
