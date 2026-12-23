@@ -146,6 +146,16 @@ func TestExtractCommandSequencesSource(t *testing.T) {
 			want:    []string{"A=1 cat a.txt"},
 		},
 		{
+			name:    "leading redirect is excluded",
+			command: "2>/dev/null cat a.txt",
+			want:    []string{"cat a.txt"},
+		},
+		{
+			name:    "redirect between arguments is included",
+			command: "cat 2>/dev/null a.txt",
+			want:    []string{"cat 2>/dev/null a.txt"},
+		},
+		{
 			name:    "multibyte characters before the command",
 			command: "echo 日本語; cat ファイル.txt",
 			want:    []string{"echo 日本語", "cat ファイル.txt"},

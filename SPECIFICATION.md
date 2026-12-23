@@ -60,7 +60,7 @@ vetol --config <PATH> <COMMAND_STRING>
 | Denied  | `DENY`  | `denied: <command>` for each denied command | 1         |
 | Error   | (empty) | `ERROR: ...`                                | 1         |
 
-`<command>` is the denied part of `<COMMAND_STRING>` exactly as written, including quotes, variable expansions and leading assignments. Redirections are not included. A command written over multiple lines is printed over multiple lines.
+`<command>` is the denied part of `<COMMAND_STRING>` exactly as written, including quotes, variable expansions and leading assignments. Redirections before or after the command are not included, but those written between its words are. A command written over multiple lines is printed over multiple lines.
 
 ## Configuration
 

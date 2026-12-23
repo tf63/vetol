@@ -331,11 +331,11 @@ run_test "long flag: ls (missing --color)" \
 echo
 echo "=== Denied Command Output Tests ==="
 
-run_test "denied output: only the violating command is reported" \
+run_denied_test "denied output: only the violating command is reported" \
   "denied: cat a.txt" \
   --config testdata/allowlist.json "pwd && cat a.txt"
 
-run_test "denied output: quotes and expansions are preserved" \
+run_denied_test "denied output: quotes and expansions are preserved" \
   'denied: cat "$FILE"' \
   --config testdata/allowlist.json 'pwd && cat "$FILE"'
 
