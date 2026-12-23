@@ -1,7 +1,6 @@
 ---
 name: review-pr
 description: GitHub Pull Requestをレビューする。コード品質、バグ、セキュリティ、保守性、テスト観点からレビューを実施し、指摘事項を優先度付きでまとめる。
-user-invocable: true
 disable-model-invocation: true
 ---
 
@@ -101,10 +100,6 @@ PRの概要を3〜5行で要約する。
 - 修正案
 
 を記載する。
-
-### Positive Feedback
-
-良い実装や改善点も記載する。
 
 ## 重要ルール
 
