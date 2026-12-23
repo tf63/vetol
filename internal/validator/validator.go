@@ -41,25 +41,12 @@ func (v *Validator) Validate(commandStr string) (ValidationResult, error) {
 	}
 
 	for _, seq := range sequences {
-		isValid := v.config.IsValid(seq.Commands)
-
-		switch v.config.Mode {
-		case rules.ModeAllowlist:
-			if !isValid {
-				result.Valid = false
-				result.ViolatedCommands = append(
-					result.ViolatedCommands,
-					strings.Join(seq.Commands, " "),
-				)
-			}
-		case rules.ModeDenylist:
-			if !isValid {
-				result.Valid = false
-				result.ViolatedCommands = append(
-					result.ViolatedCommands,
-					strings.Join(seq.Commands, " "),
-				)
-			}
+		if !v.config.IsValid(seq.Commands) {
+			result.Valid = false
+			result.ViolatedCommands = append(
+				result.ViolatedCommands,
+				strings.Join(seq.Commands, " "),
+			)
 		}
 	}
 

@@ -34,6 +34,19 @@ func TestValidate(t *testing.T) {
 		wantErr               bool
 	}{
 		{
+			name: "invalid mode - command is denied",
+			config: rules.Config{
+				Mode: rules.Mode("invalid"),
+				Rules: []rules.Rule{
+					{Command: "ls"},
+				},
+			},
+			commandStr:            "ls",
+			expectedValid:         false,
+			expectedViolatedCount: 1,
+			wantErr:               false,
+		},
+		{
 			name: "allowlist mode - allowed single command",
 			config: rules.Config{
 				Mode: rules.ModeAllowlist,
