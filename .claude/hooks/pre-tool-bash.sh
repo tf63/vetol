@@ -38,16 +38,21 @@ if [ ! -f "$CONFIG_FILE" ]; then
   exit 2
 fi
 
-if vetol --config "$CONFIG_FILE" "$COMMAND" >/dev/null 2>&1; then
+if DETAIL=$(vetol --config "$CONFIG_FILE" "$COMMAND" 2>&1 >/dev/null); then
   exit 0
 fi
 
-jq -n --arg cmd "$COMMAND" '{
+REASON="コマンドを実行できません: ${COMMAND}
+${DETAIL}
+実行できないことをユーザーに通知してください。"
+
+jq -n --arg reason "$REASON" '{
   hookSpecificOutput: {
     hookEventName: "PreToolUse",
     permissionDecision: "deny",
-    permissionDecisionReason: ("プロジェクトポリシーで禁止されたコマンドです: " + $cmd + "。実行できないことをユーザーに通知してください。")
+    permissionDecisionReason: $reason
   }
 }'
 
+echo "$REASON" >&2
 exit 2
