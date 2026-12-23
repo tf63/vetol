@@ -88,7 +88,7 @@ values := slices.Collect(maps.Values(m))
 ## error
 
 - errorをラップする場合は `%w` でラップしなさい
-- 複数のerrorは `erros.Join` で結合しなさい
+- 複数のerrorは `errors.Join` で結合しなさい
 - エラーの比較や型判定には、エラーのラップを考慮できる errors.Is と errors.As を使用しなさい。
 
 ```go
