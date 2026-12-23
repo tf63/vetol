@@ -1,39 +1,143 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "enabledMcpjsonServers": ["serena"],
+  "companyAnnouncements": ["Welcome to Vetol Project !!"],
+  "plansDirectory": ".claude/plans",
+  "autoMemoryDirectory": ".claude/memories",
+  "enabledMcpjsonServers": [],
   "disabledMcpjsonServers": [],
+  "enabledPlugins": {
+    "gopls-lsp@claude-plugins-official": true
+  },
+  "env": {
+    "BASH_MAX_OUTPUT_LENGTH": "5000",
+    "CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS": "5000"
+  },
   "permissions": {
     "allow": [
+      "Bash(cat:*)",
+      "Bash(echo:*)",
       "Bash(ls:*)",
       "Bash(tree:*)",
       "Bash(grep:*)",
+      "Bash(rg:*)",
+      "Bash(xargs grep:*)",
+      "Bash(xargs rg:*)",
       "Bash(touch:*)",
       "Bash(cp -n:*)",
-      "Bash(mv:*)",
+      "Bash(mv -n:*)",
       "Bash(mkdir:*)",
       "Bash(find:*)",
       "Bash(head:*)",
       "Bash(tail:*)",
-      "Bash(trash:*)",
+      "Bash(pwd:*)",
+      "Bash(wc:*)",
+      "Bash(sort:*)",
+      "Bash(true:*)",
+      "Bash(false:*)",
       "Bash(golangci-lint:*)",
       "Bash(go doc:*)",
+      "Bash(go list:*)",
       "Bash(go test:*)",
       "Bash(go build:*)",
-      "Bash(go run cmd/vetol/main.go)",
       "Bash(bash tests/test.sh)",
+      "Bash(go run ./cmd/vetol:*)",
+      "Bash(go run cmd/vetol/main.go:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
+      "Bash(git show:*)",
       "Bash(git log:*)",
       "Bash(git branch -a)",
       "Bash(gh pr view:*)",
       "Bash(gh pr diff:*)",
       "Bash(gh pr list:*)",
-      "mcp__serena__*"
+      "WebSearch",
+      "WebFetch(domain:zenn.dev)",
+      "WebFetch(domain:qiita.com)",
+      "WebFetch(domain:stackoverflow.com)"
     ],
-    "deny": ["Bash(curl *)", "Read(./.env)", "Read(./.env.*)"]
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr review:*)",
+      "Bash(gh pr comment:*)",
+      "Bash(gh pr edit:*)"
+    ],
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.key)",
+      "Read(**/*.pem)",
+      "Read(**/.git)",
+      "Agent(Plan)",
+      "Agent(Explore)",
+      "Agent(claude)",
+      "Agent(statusline-setup)",
+      "Agent(general-purpose)",
+      "LSP",
+      "EnterWorktree",
+      "ExitPlanMode"
+    ]
   },
-  "companyAnnouncements": ["Welcome to the Vetol project!"],
-  "includeCoAuthoredBy": false,
-  "plansDirectory": ".claude/plans",
-  "autoMemoryDirectory": ".claude/memories"
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "excludedCommands": [
+      "mkdir *",
+      "cp *",
+      "mv *",
+      "golangci-lint *",
+      "go test *",
+      "go build *",
+      "go run ./cmd/vetol *",
+      "go run cmd/vetol/main.go *",
+      "bash tests/test.sh",
+      "go list *",
+      "go doc *",
+      "git add *",
+      "git commit *",
+      "git status *",
+      "git diff *",
+      "git show *",
+      "git log *",
+      "git branch *",
+      "git push *",
+      "gh pr view *",
+      "gh pr diff *",
+      "gh pr list *",
+      "gh pr create *"
+    ],
+    "filesystem": {
+      "denyWrite": ["~/"],
+      "denyRead": ["~/"],
+      "allowRead": ["./", "~/.claude/projects"]
+    }
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/pre-tool-bash.sh"
+          },
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/pre-tool-sandbox.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/pre-tool-read.sh"
+          }
+        ]
+      }
+    ]
+  }
 }

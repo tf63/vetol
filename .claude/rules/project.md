@@ -1,8 +1,12 @@
----
-paths: ["*"]
----
+# プロジェクトの情報
 
-# Coding Guide for Vetol Project
+## Directory
+
+- `cmd/vetol/main.go`: CLIのエントリ
+- `internal/`: パッケージのコード
+- `pkg/`: 汎用コード
+- `tests/`: e2eテスト
+- `testdata/`: e2eテストのテストデータ
 
 ## Coding Style
 
