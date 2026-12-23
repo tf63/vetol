@@ -9,6 +9,7 @@ import (
 
 type CommandSequence struct {
 	Commands []string
+	Source   string
 }
 
 type Parser struct{}
@@ -28,7 +29,7 @@ func (p *Parser) ExtractCommandSequences(commandStr string) ([]CommandSequence, 
 	syntax.Walk(file, func(node syntax.Node) bool {
 		switch n := node.(type) {
 		case *syntax.CallExpr:
-			p.extractFromCallExpr(n, &sequences)
+			p.extractFromCallExpr(commandStr, n, &sequences)
 		}
 		return true
 	})
@@ -36,7 +37,11 @@ func (p *Parser) ExtractCommandSequences(commandStr string) ([]CommandSequence, 
 	return sequences, nil
 }
 
-func (p *Parser) extractFromCallExpr(call *syntax.CallExpr, sequences *[]CommandSequence) {
+func (p *Parser) extractFromCallExpr(
+	commandStr string,
+	call *syntax.CallExpr,
+	sequences *[]CommandSequence,
+) {
 	if call == nil || len(call.Args) == 0 {
 		return
 	}
@@ -65,6 +70,9 @@ func (p *Parser) extractFromCallExpr(call *syntax.CallExpr, sequences *[]Command
 	}
 
 	if len(commands) > 0 {
-		*sequences = append(*sequences, CommandSequence{Commands: commands})
+		*sequences = append(*sequences, CommandSequence{
+			Commands: commands,
+			Source:   commandStr[call.Pos().Offset():call.End().Offset()],
+		})
 	}
 }

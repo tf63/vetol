@@ -32,6 +32,48 @@ run_test() {
   fi
 }
 
+run_stdout_test() {
+  local test_name="$1"
+  local expected="$2"
+  shift 2
+
+  local output
+
+  output=$(
+    cd "$PROJECT_ROOT" &&
+    go run ./cmd/vetol "$@" 2>/dev/null || true
+  )
+
+  if [ "$output" = "$expected" ]; then
+    echo -e "${GREEN}✓${NC} $test_name"
+    ((PASSED++))
+  else
+    echo -e "${RED}✗${NC} $test_name"
+    ((FAILED++))
+  fi
+}
+
+run_denied_test() {
+  local test_name="$1"
+  local expected="$2"
+  shift 2
+
+  local output
+
+  output=$(
+    cd "$PROJECT_ROOT" &&
+    go run ./cmd/vetol "$@" 2>&1 >/dev/null | grep '^denied: ' || true
+  )
+
+  if [ "$output" = "$expected" ]; then
+    echo -e "${GREEN}✓${NC} $test_name"
+    ((PASSED++))
+  else
+    echo -e "${RED}✗${NC} $test_name"
+    ((FAILED++))
+  fi
+}
+
 echo "Running vetol tests..."
 echo
 
@@ -281,6 +323,33 @@ run_test "long flag: ls --color (exact match)" \
 run_test "long flag: ls (missing --color)" \
   "DENY" \
   --config testdata/long_flag.json "ls"
+
+# ============================================================
+# Denied Command Output Tests
+# ============================================================
+
+echo
+echo "=== Denied Command Output Tests ==="
+
+run_test "denied output: only the violating command is reported" \
+  "denied: cat a.txt" \
+  --config testdata/allowlist.json "pwd && cat a.txt"
+
+run_test "denied output: quotes and expansions are preserved" \
+  'denied: cat "$FILE"' \
+  --config testdata/allowlist.json 'pwd && cat "$FILE"'
+
+run_denied_test "denied output: every violation is reported in order" \
+  $'denied: cat a.txt\ndenied: head -n 1 a.txt\ndenied: wc -l a.txt' \
+  --config testdata/allowlist.json "cat a.txt; pwd && head -n 1 a.txt | wc -l a.txt"
+
+run_stdout_test "denied output: stdout stays DENY only" \
+  "DENY" \
+  --config testdata/allowlist.json "pwd && cat a.txt"
+
+run_stdout_test "denied output: stdout stays ALLOW only" \
+  "ALLOW" \
+  --config testdata/allowlist.json "pwd"
 
 # ============================================================
 # Error Cases Tests

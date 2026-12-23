@@ -58,9 +58,12 @@ $ echo $?
 
 $ vetol --config vetol.json "rm -rf /"
 DENY
+denied: rm -rf /
 $ echo $?
 1
 ```
+
+`ALLOW` / `DENY` is written to stdout. On denial, each denied command is written to stderr as `denied: <command>`, exactly as it appears in the command string.
 
 ### Configuration File
 

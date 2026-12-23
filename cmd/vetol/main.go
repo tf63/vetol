@@ -64,6 +64,9 @@ func main() {
 		os.Exit(0)
 	} else {
 		fmt.Println("DENY")
+		for _, command := range result.ViolatedCommands {
+			fmt.Fprintf(os.Stderr, "denied: %s\n", command)
+		}
 		os.Exit(1)
 	}
 }
@@ -79,6 +82,11 @@ Options:
 
 Arguments:
   <COMMAND_STRING>         The bash command string to validate
+
+Output:
+  stdout                   ALLOW or DENY
+  stderr                   "denied: <command>" for each denied command, or "ERROR: ..."
+  exit code                0 for ALLOW, 1 for DENY or error
 
 Configuration File Format:
 {
