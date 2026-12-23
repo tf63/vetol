@@ -39,7 +39,7 @@ mkdir
 mv
 cp
 git add, commit, status, diff, show, log, branch, push
-gh pr view, diff, list, create
+gh pr view, diff, list, create, review, comment, edit
 golangci-lint
 go doc, list, test, build
 ```
