@@ -1,6 +1,7 @@
 package validator
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/tf63/vetol/internal/rules"
@@ -15,7 +16,6 @@ func TestNewValidator(t *testing.T) {
 	}
 	v := NewValidator(&config)
 
-	// Verify that NewValidator creates a valid Validator
 	if v.config != &config {
 		t.Error("NewValidator should initialize config correctly")
 	}
@@ -34,6 +34,19 @@ func TestValidate(t *testing.T) {
 		expectedViolatedCount int
 		wantErr               bool
 	}{
+		{
+			name: "invalid mode - command is denied",
+			config: rules.Config{
+				Mode: rules.Mode("invalid"),
+				Rules: []rules.Rule{
+					{Command: "ls"},
+				},
+			},
+			commandStr:            "ls",
+			expectedValid:         false,
+			expectedViolatedCount: 1,
+			wantErr:               false,
+		},
 		{
 			name: "allowlist mode - allowed single command",
 			config: rules.Config{
@@ -276,6 +289,60 @@ func TestValidate(t *testing.T) {
 	}
 }
 
+func TestValidateViolatedCommands(t *testing.T) {
+	tests := []struct {
+		name       string
+		config     rules.Config
+		commandStr string
+		want       []string
+	}{
+		{
+			name: "no violation",
+			config: rules.Config{
+				Mode:  rules.ModeAllowlist,
+				Rules: []rules.Rule{{Command: "ls"}},
+			},
+			commandStr: "ls -l /tmp",
+			want:       []string{},
+		},
+		{
+			name: "arguments are joined with a single space",
+			config: rules.Config{
+				Mode:  rules.ModeAllowlist,
+				Rules: []rules.Rule{{Command: "pwd"}},
+			},
+			commandStr: "ls   -l\t/tmp",
+			want:       []string{"ls -l /tmp"},
+		},
+		{
+			name: "each violated command is a separate entry in order",
+			config: rules.Config{
+				Mode:  rules.ModeDenylist,
+				Rules: []rules.Rule{{Command: "cat"}, {Command: "head"}},
+			},
+			commandStr: "cat file.txt && ls | head -n 1",
+			want:       []string{"cat file.txt", "head -n 1"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result, err := NewValidator(&tt.config).Validate(tt.commandStr)
+			if err != nil {
+				t.Fatalf("Validate() unexpected error: %v", err)
+			}
+
+			if !slices.Equal(result.ViolatedCommands, tt.want) {
+				t.Errorf(
+					"Validate() ViolatedCommands = %q, want %q",
+					result.ViolatedCommands,
+					tt.want,
+				)
+			}
+		})
+	}
+}
+
 func TestValidateResultFields(t *testing.T) {
 	tests := []struct {
 		name               string
@@ -316,17 +383,14 @@ func TestValidateResultFields(t *testing.T) {
 				t.Fatalf("Validate() unexpected error: %v", err)
 			}
 
-			// Check that ViolatedCommands is not nil
 			if result.ViolatedCommands == nil {
 				t.Error("ViolatedCommands should not be nil")
 			}
 
-			// Check that AllowedCommands is not nil
 			if result.AllowedCommands == nil {
 				t.Error("AllowedCommands should not be nil")
 			}
 
-			// Check that ForbiddenCommands is not nil
 			if result.ForbiddenCommands == nil {
 				t.Error("ForbiddenCommands should not be nil")
 			}
@@ -337,44 +401,6 @@ func TestValidateResultFields(t *testing.T) {
 
 			if !tt.shouldHaveViolated && len(result.ViolatedCommands) > 0 {
 				t.Error("Expected ViolatedCommands to be empty")
-			}
-		})
-	}
-}
-
-func TestFormatCommands(t *testing.T) {
-	tests := []struct {
-		name     string
-		commands []string
-		want     string
-	}{
-		{
-			name:     "empty command slice",
-			commands: []string{},
-			want:     "",
-		},
-		{
-			name:     "single command",
-			commands: []string{"ls"},
-			want:     "ls",
-		},
-		{
-			name:     "multiple commands",
-			commands: []string{"ls", "-la", "/tmp"},
-			want:     "ls -la /tmp",
-		},
-		{
-			name:     "commands with special characters",
-			commands: []string{"echo", "hello world", "test"},
-			want:     "echo hello world test",
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got := formatCommands(tt.commands)
-			if got != tt.want {
-				t.Errorf("formatCommands() = %q, want %q", got, tt.want)
 			}
 		})
 	}

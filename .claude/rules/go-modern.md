@@ -71,18 +71,6 @@ p := new(int64(300))
 
 ## Go 1.27
 
-### JSON
-
-- JSON APIの改良版である `encoding/json/v2` を使用しなさい
-
-```go
-// NG
-data, err := json.Marshal(value)
-
-// OK
-data, err := jsonv2.Marshal(value)
-```
-
 ### 埋め込み構造体の初期化
 
 - 埋め込み構造体は、親で直接プロパティを初期化できます
