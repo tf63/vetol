@@ -1,6 +1,7 @@
 package validator
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/tf63/vetol/internal/rules"
@@ -282,6 +283,60 @@ func TestValidate(t *testing.T) {
 					"Validate() ViolatedCommands count = %d, want %d",
 					len(result.ViolatedCommands),
 					tt.expectedViolatedCount,
+				)
+			}
+		})
+	}
+}
+
+func TestValidateViolatedCommands(t *testing.T) {
+	tests := []struct {
+		name       string
+		config     rules.Config
+		commandStr string
+		want       []string
+	}{
+		{
+			name: "no violation",
+			config: rules.Config{
+				Mode:  rules.ModeAllowlist,
+				Rules: []rules.Rule{{Command: "ls"}},
+			},
+			commandStr: "ls -l /tmp",
+			want:       []string{},
+		},
+		{
+			name: "arguments are joined with a single space",
+			config: rules.Config{
+				Mode:  rules.ModeAllowlist,
+				Rules: []rules.Rule{{Command: "pwd"}},
+			},
+			commandStr: "ls   -l\t/tmp",
+			want:       []string{"ls -l /tmp"},
+		},
+		{
+			name: "each violated command is a separate entry in order",
+			config: rules.Config{
+				Mode:  rules.ModeDenylist,
+				Rules: []rules.Rule{{Command: "cat"}, {Command: "head"}},
+			},
+			commandStr: "cat file.txt && ls | head -n 1",
+			want:       []string{"cat file.txt", "head -n 1"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result, err := NewValidator(&tt.config).Validate(tt.commandStr)
+			if err != nil {
+				t.Fatalf("Validate() unexpected error: %v", err)
+			}
+
+			if !slices.Equal(result.ViolatedCommands, tt.want) {
+				t.Errorf(
+					"Validate() ViolatedCommands = %q, want %q",
+					result.ViolatedCommands,
+					tt.want,
 				)
 			}
 		})
