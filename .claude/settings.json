@@ -108,8 +108,8 @@
       "gh pr list *",
       "gh pr create *",
       "gh pr review *",
-      "gh pr comment",
-      "gh pr edit"
+      "gh pr comment *",
+      "gh pr edit *"
     ],
     "filesystem": {
       "denyWrite": ["~/"],
