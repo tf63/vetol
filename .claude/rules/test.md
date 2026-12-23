@@ -1,7 +1,3 @@
----
-paths: ["*_test.go"]
----
-
 # Coding Guide for Go Tests
 
 ## Coding Style
