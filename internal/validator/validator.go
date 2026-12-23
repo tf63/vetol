@@ -2,7 +2,6 @@ package validator
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/tf63/vetol/internal/parser"
 	"github.com/tf63/vetol/internal/rules"
@@ -43,10 +42,7 @@ func (v *Validator) Validate(commandStr string) (ValidationResult, error) {
 	for _, seq := range sequences {
 		if !v.config.IsValid(seq.Commands) {
 			result.Valid = false
-			result.ViolatedCommands = append(
-				result.ViolatedCommands,
-				strings.Join(seq.Commands, " "),
-			)
+			result.ViolatedCommands = append(result.ViolatedCommands, seq.Source)
 		}
 	}
 

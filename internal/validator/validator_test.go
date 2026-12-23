@@ -306,13 +306,22 @@ func TestValidateViolatedCommands(t *testing.T) {
 			want:       []string{},
 		},
 		{
-			name: "arguments are joined with a single space",
+			name: "original spacing is preserved",
 			config: rules.Config{
 				Mode:  rules.ModeAllowlist,
 				Rules: []rules.Rule{{Command: "pwd"}},
 			},
 			commandStr: "ls   -l\t/tmp",
-			want:       []string{"ls -l /tmp"},
+			want:       []string{"ls   -l\t/tmp"},
+		},
+		{
+			name: "quotes and expansions are preserved",
+			config: rules.Config{
+				Mode:  rules.ModeAllowlist,
+				Rules: []rules.Rule{{Command: "pwd"}},
+			},
+			commandStr: `pwd && cat "$FILE"`,
+			want:       []string{`cat "$FILE"`},
 		},
 		{
 			name: "each violated command is a separate entry in order",

@@ -58,9 +58,12 @@ $ echo $?
 
 $ vetol --config vetol.json "rm -rf /"
 DENY
+denied: rm -rf /
 $ echo $?
 1
 ```
+
+`ALLOW` / `DENY` is written to stdout. On denial, each denied command is written to stderr as `denied: <command>`, exactly as it appears in the command string. If validation cannot be performed (e.g., an invalid config file or a syntax error in the command string), nothing is written to stdout, `ERROR: ...` is written to stderr, and the exit code is 1.
 
 ### Configuration File
 
@@ -189,6 +192,7 @@ vetol --config vetol.json "cat /etc/passwd"
 
 vetol --config vetol.json "cat /etc/passwd && rm file.txt"
 # Output: DENY
+# denied: rm file.txt
 ```
 
 ### Example 2: Required Flags
@@ -217,6 +221,7 @@ vetol --config vetol.json "ls -la /tmp"
 
 vetol --config vetol.json "ls -l /tmp"
 # Output: DENY
+# denied: ls -l /tmp
 
 vetol --config vetol.json "grep -r pattern /tmp"
 # Output: ALLOW
@@ -239,9 +244,11 @@ vetol --config vetol.json "cat README.md"
 
 vetol --config vetol.json "rm -rf /"
 # Output: DENY
+# denied: rm -rf /
 
 vetol --config vetol.json "docker compose exec app rm -rf /"
 # Output: DENY
+# denied: docker compose exec app rm -rf /
 ```
 
 ### Example 4: Denying Non-Interactive rm
@@ -263,6 +270,7 @@ Deny `rm` unless the interactive flag (`-i`) is present.
 ```bash
 vetol --config vetol.json "rm file.txt"
 # Output: DENY
+# denied: rm file.txt
 
 vetol --config vetol.json "rm -i file.txt"
 # Output: ALLOW
@@ -292,9 +300,11 @@ vetol --config vetol.json "docker ps"
 
 vetol --config vetol.json "docker compose exec app rm -rf /"
 # Output: DENY
+# denied: docker compose exec app rm -rf /
 
 vetol --config vetol.json "docker run -it ubuntu"
 # Output: DENY
+# denied: docker run -it ubuntu
 ```
 
 ### Example 6: Detecting Commands Hidden in Shell Syntax
@@ -305,18 +315,22 @@ Vetol traverses the Bash AST and validates every command node, including command
 # Command substitution
 vetol --config vetol.json 'echo $(rm -rf /)'
 # Output: DENY
+# denied: rm -rf /
 
 # Command chaining
 vetol --config vetol.json "ls && rm -rf /"
 # Output: DENY
+# denied: rm -rf /
 
 # Pipelines
 vetol --config vetol.json "pwd | grep test | rm"
 # Output: DENY
+# denied: rm
 
 # Subshell
 vetol --config vetol.json "(rm -rf /)"
 # Output: DENY
+# denied: rm -rf /
 ```
 
 ### Example 7: Short Flag Aggregation
@@ -338,12 +352,15 @@ Include and exclude matching works even when short flags are combined.
 ```bash
 vetol --config vetol.json "git push -f origin main"
 # Output: DENY
+# denied: git push -f origin main
 
 vetol --config vetol.json "git push -u -f origin main"
 # Output: DENY
+# denied: git push -u -f origin main
 
 vetol --config vetol.json "git push -uf origin main"
 # Output: DENY
+# denied: git push -uf origin main
 ```
 
 ## Dependencies

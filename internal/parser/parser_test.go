@@ -123,3 +123,65 @@ func TestExtractCommandSequences(t *testing.T) {
 		})
 	}
 }
+
+func TestExtractCommandSequencesSource(t *testing.T) {
+	tests := []struct {
+		name    string
+		command string
+		want    []string
+	}{
+		{
+			name:    "quotes, expansions and spacing are preserved",
+			command: "ls   -l \"$DIR\" 'a b'",
+			want:    []string{"ls   -l \"$DIR\" 'a b'"},
+		},
+		{
+			name:    "chained and nested commands are cut out separately",
+			command: "echo $(cat a.txt) && ls | head -n 1",
+			want:    []string{"echo $(cat a.txt)", "cat a.txt", "ls", "head -n 1"},
+		},
+		{
+			name:    "assignment is included and redirect is excluded",
+			command: "A=1 cat a.txt 2>/dev/null",
+			want:    []string{"A=1 cat a.txt"},
+		},
+		{
+			name:    "leading redirect is excluded",
+			command: "2>/dev/null cat a.txt",
+			want:    []string{"cat a.txt"},
+		},
+		{
+			name:    "redirect between arguments is included",
+			command: "cat 2>/dev/null a.txt",
+			want:    []string{"cat 2>/dev/null a.txt"},
+		},
+		{
+			name:    "multibyte characters before the command",
+			command: "echo 日本語; cat ファイル.txt",
+			want:    []string{"echo 日本語", "cat ファイル.txt"},
+		},
+		{
+			name:    "multiline command",
+			command: "ls \\\n  -l",
+			want:    []string{"ls \\\n  -l"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			sequences, err := NewParser().ExtractCommandSequences(tt.command)
+			if err != nil {
+				t.Fatalf("ExtractCommandSequences() unexpected error: %v", err)
+			}
+
+			var got []string
+			for _, seq := range sequences {
+				got = append(got, seq.Source)
+			}
+
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("ExtractCommandSequences() Source = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}

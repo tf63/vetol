@@ -52,6 +52,16 @@ vetol --config <PATH> <COMMAND_STRING>
 - `--config <PATH>`: Path to configuration file (JSON format) - REQUIRED
 - `<COMMAND_STRING>`: The bash command string to validate (positional argument)
 
+### Output
+
+| Result  | stdout  | stderr                                      | Exit code |
+| ------- | ------- | ------------------------------------------- | --------- |
+| Allowed | `ALLOW` | (empty)                                     | 0         |
+| Denied  | `DENY`  | `denied: <command>` for each denied command | 1         |
+| Error   | (empty) | `ERROR: ...`                                | 1         |
+
+`<command>` is the denied part of `<COMMAND_STRING>` exactly as written, including quotes, variable expansions and leading assignments. Redirections before or after the command are not included, but those written between its words are. A command written over multiple lines is printed over multiple lines.
+
 ## Configuration
 
 ### Configuration File Format (JSON)

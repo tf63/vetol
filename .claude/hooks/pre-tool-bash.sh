@@ -14,13 +14,7 @@ DENIED_FILES=(
 
 for denied_file in "${DENIED_FILES[@]}"; do
   if echo "$COMMAND" | grep -Fq -- "$denied_file"; then
-    jq -n --arg cmd "$COMMAND" --arg pattern "$denied_file" '{
-      hookSpecificOutput: {
-        hookEventName: "PreToolUse",
-        permissionDecision: "deny",
-        permissionDecisionReason: ("アクセスが禁止されたパスです: " + $pattern + "。実行しようとしたコマンド: " + $cmd)
-      }
-    }'
+    echo "アクセスが禁止されたパスです: ${denied_file}。実行しようとしたコマンド: ${COMMAND}" >&2
     exit 2
   fi
 done
@@ -38,16 +32,13 @@ if [ ! -f "$CONFIG_FILE" ]; then
   exit 2
 fi
 
-if vetol --config "$CONFIG_FILE" "$COMMAND" >/dev/null 2>&1; then
+if DETAIL=$(vetol --config "$CONFIG_FILE" "$COMMAND" 2>&1 >/dev/null); then
   exit 0
 fi
 
-jq -n --arg cmd "$COMMAND" '{
-  hookSpecificOutput: {
-    hookEventName: "PreToolUse",
-    permissionDecision: "deny",
-    permissionDecisionReason: ("プロジェクトポリシーで禁止されたコマンドです: " + $cmd + "。実行できないことをユーザーに通知してください。")
-  }
-}'
+REASON="コマンドを実行できません: ${COMMAND}
+${DETAIL}
+実行できないことをユーザーに通知してください。"
 
+echo "$REASON" >&2
 exit 2
