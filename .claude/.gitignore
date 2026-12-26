@@ -3,3 +3,4 @@ settings.local.json
 agent-memory/
 memories/
 plans/
+worktrees/
